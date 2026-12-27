@@ -160,20 +160,6 @@ and `verbose=True` in `generate()` to print the generator log.
 - `"marine_shotty"`: `"default"`, `"none"`, `"scarce"`, `"few"`, `"less"`, `"some"`, `"more"`, `"heaps"`, `"insane"`
 
 
-## Publishing a release
-
-For the first release, configure the [GitHub environment](https://github.com/mwydmuch/PyOblige/settings/environments)
-named `pypi` and restrict deployments to release tags. In the
-[PyPI project settings](https://pypi.org/manage/project/oblige/settings/publishing/),
-add a [GitHub Trusted Publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
-with owner `mwydmuch`, repository `PyOblige`, workflow filename `publish.yml` and
-environment `pypi`. No PyPI token is needed.
-
-Set the version in `pyproject.toml`, then publish a GitHub Release from the
-corresponding tag (for example, `0.1.4` or `v0.1.4`). Only the release job can
-request a PyPI identity token. It uploads the wheels and source archive after
-all builds pass.
-
 ## Original OBLIGE documentation
 
 These files describe the upstream desktop application. Use the instructions above
