@@ -190,4 +190,3 @@ For questions about PyOblige, contact its author, [Marek Wydmuch](mailto:mwydmuc
 
 OBLIGE and PyOblige are free software, distributed under the terms
 of the [GNU General Public License](https://github.com/mwydmuch/PyOblige/blob/master/GPL.txt)
-

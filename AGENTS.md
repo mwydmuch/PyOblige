@@ -45,6 +45,19 @@ From the repository root, build and install the package in the active environmen
 python -m pip install .
 ```
 
+## Pre-commit checks
+
+Install the Git hook once per checkout and run the checks on all tracked files.
+
+```sh
+python -m pip install pre-commit
+pre-commit install
+pre-commit run --all-files
+```
+
+GitHub Actions runs the same checks on pull requests and pushes to `master`.
+The hooks skip the bundled OBLIGE sources and original text files.
+
 ## Run tests
 
 The tests import the installed `oblige` package. Reinstall it after changing the

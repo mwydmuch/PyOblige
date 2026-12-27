@@ -12,14 +12,24 @@ oblige_wep_quantity_vals = ["default", "none", "scarce", "less", "plenty", "more
 
 # First value is default one
 oblige_options = {
-
     # General options
     "game": ["doom2", "doom"],
     "engine": ["zdoom", "gzdoom", "vizdoom"],
     "length": ["single", "few", "episode", "game"],
-    "theme": ["original", "mostly_original", "epi", "mostly_epi", "bit_mixed", "jumble",
-              "tech", "mostly_tech", "urban", "mostly_urban", "hell", "mostly_hell"],
-
+    "theme": [
+        "original",
+        "mostly_original",
+        "epi",
+        "mostly_epi",
+        "bit_mixed",
+        "jumble",
+        "tech",
+        "mostly_tech",
+        "urban",
+        "mostly_urban",
+        "hell",
+        "mostly_hell",
+    ],
     "size": ["micro", "tiny", "small", "regular", "large", "extreme", "epi", "prog", "mixed"],
     "outdoors": oblige_frequency_vals,
     "caves": oblige_frequency_vals,
@@ -27,20 +37,17 @@ oblige_options = {
     "hallways": oblige_frequency_vals,
     "teleporters": oblige_frequency_vals,
     "steepness": oblige_frequency_vals,
-
     "mons": ["scarce", "few", "less", "some", "more", "nuts", "mixed", "none"],
     "strength": ["weak", "easier", "normal", "harder", "tough", "crazy"],
     "ramp_up": ["slow", "medium", "fast", "episodic"],
     "bosses": ["none", "easier", "normal", "harder"],
     "traps": ["none"] + oblige_frequency_vals,
     "cages": ["none"] + oblige_frequency_vals,
-
     "health": ["none", "scarce", "less", "bit_less", "normal", "bit_more", "more", "heaps"],
     "ammo": ["none", "scarce", "less", "bit_less", "normal", "bit_more", "more", "heaps"],
     "weapons": ["none", "very_soon", "sooner", "normal", "later", "very_late"],
     "items": ["none", "rare", "less", "normal", "more", "heaps"],
     "secrets": oblige_frequency_vals,
-
     # Modules' options
     "doom_mon_control": [0, 1],
     # doom_mon_control module options
@@ -62,7 +69,6 @@ oblige_options = {
     "pain": oblige_mon_quantity_vals,
     "imp": oblige_mon_quantity_vals,
     "shooter": oblige_mon_quantity_vals,
-
     "doom_weapon_control": [0, 1],
     # doom_weapon_control module options
     "super": oblige_wep_quantity_vals,
@@ -71,9 +77,7 @@ oblige_options = {
     "bfg": oblige_wep_quantity_vals,
     "plasma": oblige_wep_quantity_vals,
     "shotty": oblige_wep_quantity_vals,
-
     "export_map": [0, 1],
-
     "misc": [1, 0],
     # misc module options
     "pistol_starts": ["yes", "no"],
@@ -88,16 +92,11 @@ oblige_options = {
     "doors": oblige_frequency_vals,
     "keys": oblige_frequency_vals,
     "switches": oblige_frequency_vals,
-
     "music_swapper": [1, 0],
-
     "sky_generator": [1, 0],
-
     "small_spiderdemon": [0, 1],
-
     "stealth_mons": [0, 1],
     "stealth_mons_qty": ["normal", "less", "more"],
-
     "stealth_mon_control": [0, 1],
     # stealth_mon_control module options
     "stealth_demon": oblige_mon_quantity_vals,
@@ -112,10 +111,8 @@ oblige_options = {
     "stealth_vile": oblige_mon_quantity_vals,
     "stealth_knight": oblige_mon_quantity_vals,
     "stealth_gunner": oblige_mon_quantity_vals,
-
     "zdoom_marines": [0, 1],
     "zdoom_marines_qty": ["plenty", "scarce", "heaps"],
-
     "zdoom_marine_control": [0, 1],
     # zdoom_marine_control module options
     "marine_bfg": oblige_mon_quantity_vals,
@@ -282,15 +279,18 @@ class DoomLevelGenerator:
         return self.seed
 
     def set_config(self, new_config):
-        for (k, v) in new_config.items():
+        for k, v in new_config.items():
 
             # Check if provided config is correct
             if k not in oblige_options:
-                raise ValueError("Provided key '{}' is not valid Oblige option!".format(k))
+                raise ValueError(f"Provided key '{k}' is not valid Oblige option!")
 
             if v not in oblige_options[k]:
-                raise ValueError("Provided value '{}' is not valid value of '{}'!\nAvailable values: {}"
-                                 .format(v, k, oblige_unique_vals(oblige_options[k])))
+                raise ValueError(
+                    "Provided value '{}' is not valid value of '{}'!\nAvailable values: {}".format(
+                        v, k, oblige_unique_vals(oblige_options[k])
+                    )
+                )
 
             self.config[k] = v
 
@@ -309,7 +309,7 @@ class DoomLevelGenerator:
             print("Config:")
             for k, v in config.items():
                 if v != oblige_options[k][0]:
-                    print("  {}: {}".format(k, v))
+                    print(f"  {k}: {v}")
 
         wad_path = Path(wad_path)
         if wad_path.is_dir():
@@ -324,20 +324,30 @@ class DoomLevelGenerator:
         oblige_path = oblige_dir / ("Oblige.exe" if sys.platform == "win32" else "Oblige")
 
         if verbose:
-            print('Config text file path: "{}"'
-                  '\nOutput wad file path: "{}"'
-                  '\nOblige executable path: "{}"'.format(config_path, wad_path, oblige_path))
+            print(
+                'Config text file path: "{}"'
+                '\nOutput wad file path: "{}"'
+                '\nOblige executable path: "{}"'.format(config_path, wad_path, oblige_path)
+            )
 
         # Keep relative outputs (e.g. export_map's debug directory) out of site-packages.
         cmd = [
-            oblige_path, "--install", oblige_dir, "--home", wad_path.parent,
-            "--batch", wad_path, "--load", config_path, "--keep",
+            oblige_path,
+            "--install",
+            oblige_dir,
+            "--home",
+            wad_path.parent,
+            "--batch",
+            wad_path,
+            "--load",
+            config_path,
+            "--keep",
         ]
         if verbose:
             cmd.append("--verbose")
 
         result = subprocess.run(
-            cmd, cwd=wad_path.parent, capture_output=True, encoding="utf-8", errors="replace",
+            cmd, cwd=wad_path.parent, capture_output=True, encoding="utf-8", errors="replace"
         )
         if result.returncode:
             raise RuntimeError(

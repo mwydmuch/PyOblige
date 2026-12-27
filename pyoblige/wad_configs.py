@@ -7,20 +7,17 @@ cig2018_test = test_wad = {
     "hallways": "none",
     "teleporters": "none",
     "steepness": "none",
-
     "mons": "none",
     "strength": "weak",
     "ramp_up": "slow",
     "bosses": "none",
     "traps": "none",
     "cages": "none",
-
     "health": "none",
     "ammo": "none",
     "weapons": "none",
     "items": "none",
     "secrets": "none",
-
     "misc": 1,
     # misc module options:
     "pistol_starts": "yes",
@@ -34,7 +31,7 @@ cig2018_test = test_wad = {
     "barrels": "none",
     "doors": "none",
     "keys": "none",
-    "switches": "none"
+    "switches": "none",
 }
 
 cig2018_difficulty_1 = childs_play_wad = {
@@ -46,20 +43,17 @@ cig2018_difficulty_1 = childs_play_wad = {
     "hallways": "rare",
     "teleporters": "none",
     "steepness": "none",
-
     "mons": "scarce",
     "strength": "weak",
     "ramp_up": "slow",
     "bosses": "none",
     "traps": "none",
     "cages": "none",
-
     "health": "heaps",
     "ammo": "more",
     "weapons": "very_soon",
     "items": "more",
     "secrets": "none",
-
     "misc": 1,
     # misc module options:
     "pistol_starts": "yes",
@@ -74,7 +68,6 @@ cig2018_difficulty_1 = childs_play_wad = {
     "doors": "none",
     "keys": "none",
     "switches": "none",
-
     "stealth_mons": 0,
     "stealth_mon_control": 1,
     # stealth_mon_control module options
@@ -101,20 +94,17 @@ cig2018_difficulty_2 = painless_wad = {
     "hallways": "few",
     "teleporters": "none",
     "steepness": "none",
-
     "mons": "few",
     "strength": "weak",
     "ramp_up": "slow",
     "bosses": "none",
     "traps": "none",
     "cages": "none",
-
     "health": "more",
     "ammo": "more",
     "weapons": "very_soon",
     "items": "more",
     "secrets": "none",
-
     "misc": 1,
     # misc module options:
     "pistol_starts": "yes",
@@ -129,7 +119,6 @@ cig2018_difficulty_2 = painless_wad = {
     "doors": "some",
     "keys": "none",
     "switches": "none",
-
     "stealth_mons": 0,
     "stealth_mon_control": 1,
     # stealth_mon_control module options
@@ -156,20 +145,17 @@ cig2018_difficulty_3 = too_young_to_die_wad = {
     "hallways": "mixed",
     "teleporters": "none",
     "steepness": "none",
-
     "mons": "few",
     "strength": "easier",
     "ramp_up": "slow",
     "bosses": "none",
     "traps": "none",
     "cages": "none",
-
     "health": "more",
     "ammo": "normal",
     "weapons": "sooner",
     "items": "more",
     "secrets": "none",
-
     "misc": 1,
     # misc module options:
     "pistol_starts": "yes",
@@ -184,7 +170,6 @@ cig2018_difficulty_3 = too_young_to_die_wad = {
     "doors": "less",
     "keys": "none",
     "switches": "none",
-
     "stealth_mons": 0,
     "stealth_mon_control": 1,
     # stealth_mon_control module options
@@ -211,20 +196,17 @@ cig2018_difficulty_4 = no_sweat_wad = {
     "hallways": "mixed",
     "teleporters": "none",
     "steepness": "none",
-
     "mons": "less",
     "strength": "easier",
     "ramp_up": "slow",
     "bosses": "none",
     "traps": "none",
     "cages": "none",
-
     "health": "more",
     "ammo": "normal",
     "weapons": "sooner",
     "items": "normal",
     "secrets": "none",
-
     "misc": 1,
     # misc module options:
     "pistol_starts": "yes",
@@ -239,7 +221,6 @@ cig2018_difficulty_4 = no_sweat_wad = {
     "doors": "some",
     "keys": "none",
     "switches": "none",
-
     "stealth_mons": 0,
     "stealth_mon_control": 1,
     # stealth_mon_control module options
@@ -266,20 +247,17 @@ cig2018_difficulty_5 = easy_wad = {
     "hallways": "mixed",
     "teleporters": "none",
     "steepness": "none",
-
     "mons": "less",
     "strength": "easier",
     "ramp_up": "slow",
     "bosses": "none",
     "traps": "none",
     "cages": "none",
-
     "health": "bit_more",
     "ammo": "normal",
     "weapons": "sooner",
     "items": "normal",
     "secrets": "none",
-
     "misc": 1,
     # misc module options:
     "pistol_starts": "yes",
@@ -294,7 +272,6 @@ cig2018_difficulty_5 = easy_wad = {
     "doors": "some",
     "keys": "none",
     "switches": "none",
-
     "stealth_mons": 0,
     "stealth_mon_control": 1,
     # stealth_mon_control module options
