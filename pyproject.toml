@@ -48,7 +48,12 @@ test-sources = ["tests"]
 test-command = "python -m unittest discover -s tests -v"
 
 [tool.cibuildwheel.macos]
+archs = ["arm64"]
 environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
 
 [tool.cibuildwheel.windows]
 environment = { CMAKE_GENERATOR = "Ninja", CXX = "g++" }
+
+[[tool.cibuildwheel.overrides]]
+select = "*-win_arm64"
+environment = { CMAKE_GENERATOR = "Ninja", CXX = "aarch64-w64-mingw32-clang++" }

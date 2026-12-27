@@ -1,0 +1,92 @@
+name: Tests
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  sdist:
+    name: Build source distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Check release tag against package version
+        if: github.event_name == 'release'
+        shell: python
+        run: |
+          import os, tomllib
+          from pathlib import Path
+
+          version = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+          if os.environ["GITHUB_REF_NAME"].removeprefix("v") != version:
+              raise SystemExit(f"Expected release tag {version} or v{version}")
+      - run: python -m pip install build twine
+      - run: python -m build --sdist
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  wheels:
+    name: Build and test on ${{ matrix.os }}
+    needs: sdist
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+        include:
+          - os: windows-latest
+            msystem: UCRT64
+            packages: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-zlib
+          - os: windows-11-arm
+            msystem: CLANGARM64
+            packages: >-
+              mingw-w64-clang-aarch64-clang
+              mingw-w64-clang-aarch64-libc++
+              mingw-w64-clang-aarch64-zlib
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-sdist
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        if: runner.os == 'Windows'
+        id: msys2
+        with:
+          msystem: ${{ matrix.msystem }}
+          install: ${{ matrix.packages }}
+      - name: Select MinGW and zlib
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          MSYS2_PREFIX: ${{ steps.msys2.outputs.msys2-location }}\${{ matrix.msystem }}
+        run: |
+          "$env:MSYS2_PREFIX\bin" >> $env:GITHUB_PATH
+          "CMAKE_PREFIX_PATH=$env:MSYS2_PREFIX" >> $env:GITHUB_ENV
+      - name: Build wheels from the sdist and test installed packages
+        shell: bash
+        run: |
+          python -m pip install cibuildwheel==4.4.0 twine
+          python -m cibuildwheel ./*.tar.gz
+          python -m twine check --strict wheelhouse/*.whl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

@@ -1,5 +1,10 @@
 # PyOblige
 
+[![Tests](https://github.com/mwydmuch/PyOblige/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/mwydmuch/PyOblige/actions/workflows/tests.yml)
+[![PyPI version](https://img.shields.io/pypi/v/oblige)](https://pypi.org/project/oblige/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://github.com/mwydmuch/PyOblige/blob/master/pyproject.toml)
+[![GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0%2B-blue)](https://github.com/mwydmuch/PyOblige/blob/master/GPL.txt)
+
 PyOblige wraps [OBLIGE](https://oblige.sourceforge.net/) 7.70, a random Doom level
 generator by Andrew Apted and contributors. It adds `micro` and `tiny` levels for
 experiments with [ViZDoom](https://github.com/Farama-Foundation/ViZDoom).
@@ -7,8 +12,8 @@ experiments with [ViZDoom](https://github.com/Farama-Foundation/ViZDoom).
 ## Install
 
 PyOblige requires Python 3.11 or newer. Wheels for Linux (x86-64 and ARM64),
-macOS (Intel and Apple silicon) and Windows (x64) include the batch-mode
-generator and its data. Generation runs without a display or FLTK.
+macOS (Apple silicon) and Windows (x64 and ARM64) include the batch-mode generator
+and its data. Generation runs without a display or FLTK.
 
 ```sh
 python -m pip install oblige
