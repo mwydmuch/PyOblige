@@ -19,9 +19,7 @@
 //------------------------------------------------------------------------
 
 #include "headers.h"
-#include "hdr_fltk.h"
 #include "hdr_lua.h"
-#include "hdr_ui.h"
 
 #include "lib_file.h"
 #include "lib_util.h"
@@ -650,7 +648,7 @@ static void Q2_WriteNode(quake_node_c *node)
 
 	if (flipped)
 	{
-		std::swap(raw_node.children[0], raw_node.children[1]);
+		BSP_SwapChildren(raw_node);
 	}
 
 
@@ -881,7 +879,7 @@ static void Q2_Model_Nodes(quake_mapmodel_c *model, float *mins, float *maxs)
 
 		if (flipped)
 		{
-			std::swap(raw_node.children[0], raw_node.children[1]);
+			BSP_SwapChildren(raw_node);
 		}
 
 		raw_node.firstface = face_base + face;
@@ -1026,8 +1024,7 @@ static void Q2_WriteModels()
 
 static void Q2_LightWorld()
 {
-	if (main_win)
-		main_win->build_box->Prog_Step("Light");
+	Main_ProgStep("Light");
 
 	QLIT_LightAllFaces();
 
@@ -1037,8 +1034,7 @@ static void Q2_LightWorld()
 
 static void Q2_VisWorld()
 {
-	if (main_win)
-		main_win->build_box->Prog_Step("Vis");
+	Main_ProgStep("Vis");
 
 	// no need for numleafs, as Quake II uses clusters directly
 
@@ -1139,8 +1135,7 @@ bool quake2_game_interface_c::Start(const char *preset)
 
 	BSP_AddInfoFile();
 
-	if (main_win)
-		main_win->build_box->Prog_Init(0, "CSG,BSP,Vis,Light");
+	Main_ProgInit(0, "CSG,BSP,Vis,Light");
 
 	return true;
 }

@@ -1,76 +1,34 @@
 # PyOblige
-[OBLIGE](http://oblige.sourceforge.net) is a random level generator 
-for the classic FPS game Doom by Andrew Apted and contributors.
 
-This project wraps it into small python class.
-The main aim is to make it easier to use with [ViZDoom](https://github.com/mwydmuch/ViZDoom) project.
-It also adds 2 additional level sizes: `micro` and `tiny`. 
+PyOblige wraps [OBLIGE](https://oblige.sourceforge.net/) 7.70, a random Doom level
+generator by Andrew Apted and contributors. It adds `micro` and `tiny` levels for
+experiments with [ViZDoom](https://github.com/Farama-Foundation/ViZDoom).
 
 ## Install
 
-### Dependencies:
-* g++ 
-* binutils
-* make
-* libfltk1.3-dev
-* libxft-dev
-* libxinerama-dev
-* libjpeg-dev
-* libpng-dev
-* zlib1g-dev
-* xdg-utils
+PyOblige requires Python 3.11 or newer. Wheels for Linux (x86-64 and ARM64),
+macOS (Intel and Apple silicon) and Windows (x64) include the batch-mode
+generator and its data. Generation runs without a display or FLTK.
 
-To install on Ubuntu use:
-```
-sudo apt-get install \
-                g++ \
-                binutils \
-                make \
-                libfltk1.3-dev \
-                libxft-dev \
-                libxinerama-dev \
-                libjpeg-dev \
-                libpng-dev \
-                zlib1g-dev \
-                xdg-utils 
+```sh
+python -m pip install oblige
 ```
 
-### Pip package
-```
-pip install oblige
-```
-
-or install the newest version from the repository:
-
-```
-pip install git+https://github.com/mwydmuch/PyOblige
-```
-
-### Windows build
-
-For Windows we are providing a compiled package that can be download from releases page. To install it, copy `oblige` folder to `site-packages` folder.
-
-Location of `site-packages` depends on Python distribution:
-* Python: `python_root\Lib\site-packges`
-* Anaconda: `anaconda_root\lib\pythonX.X\site-packages`
+For development instructions, see [AGENTS.md](https://github.com/mwydmuch/PyOblige/blob/master/AGENTS.md).
 
 ## Usage
 
-### Example
+```python
+from oblige import DoomLevelGenerator
 
-PyOblige is really simple to use:
-
-```
-from oblige import *
-
-generator = DoomLevelGenerator(seed)
-generator.set_seed(another_seed)
-generator.set_config({"key_to_update": "value"})
-number_of_generate_maps = generator.generate("name_of_wad_file")
+generator = DoomLevelGenerator(seed=123)
+generator.set_config({"engine": "vizdoom", "size": "micro"})
+map_count = generator.generate("example.wad")
 ```
 
-Example of usage with ViZDoom: [ViZDoom/examples/python/oblige.py](https://github.com/mwydmuch/ViZDoom/blob/master/examples/python/pyoblige.py).
-
+This writes `example.wad` and its settings in `example.txt`. The return value is
+the number of maps generated. Use `generator.set_seed(456)` to change the seed
+and `verbose=True` in `generate()` to print the generator log.
 
 ### Options
 \<key>: \<possible values> (first value is default one)
@@ -197,15 +155,34 @@ Example of usage with ViZDoom: [ViZDoom/examples/python/oblige.py](https://githu
 - `"marine_shotty"`: `"default"`, `"none"`, `"scarce"`, `"few"`, `"less"`, `"some"`, `"more"`, `"heaps"`, `"insane"`
 
 
-## Original OBLIGE's info
+## Publishing a release
 
-- [README.txt](https://github.com/mwydmuch/PyOblige/README.txt)
-- [AUTHORS.txt](https://github.com/mwydmuch/PyOblige/AUTHORS.txt)
-- [CHANGES.txt](https://github.com/mwydmuch/PyOblige/CHANGES.txt)
-- [INSTALL.txt](https://github.com/mwydmuch/PyOblige/INSTALL.txt)
+For the first release, configure the [GitHub environment](https://github.com/mwydmuch/PyOblige/settings/environments)
+named `pypi` and restrict deployments to release tags. In the
+[PyPI project settings](https://pypi.org/manage/project/oblige/settings/publishing/),
+add a [GitHub Trusted Publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
+with owner `mwydmuch`, repository `PyOblige`, workflow filename `publish.yml` and
+environment `pypi`. No PyPI token is needed.
 
-## License
+Set the version in `pyproject.toml`, then publish a GitHub Release from the
+corresponding tag (for example, `0.1.4` or `v0.1.4`). Only the release job can
+request a PyPI identity token. It uploads the wheels and source archive after
+all builds pass.
 
-OBLIGE and PyOblige are free software, distributed under the terms 
-of the [GNU General Public License](https://github.com/mwydmuch/PyOblige/GPL.txt)
+## Original OBLIGE documentation
+
+These files describe the upstream desktop application. Use the instructions above
+for the Python package.
+
+- [README.txt](https://github.com/mwydmuch/PyOblige/blob/master/README.txt)
+- [AUTHORS.txt](https://github.com/mwydmuch/PyOblige/blob/master/AUTHORS.txt)
+- [CHANGES.txt](https://github.com/mwydmuch/PyOblige/blob/master/CHANGES.txt)
+- [INSTALL.txt](https://github.com/mwydmuch/PyOblige/blob/master/INSTALL.txt)
+
+## Author and license
+
+For questions about PyOblige, contact its author, [Marek Wydmuch](mailto:mwydmuch@cs.put.poznan.pl).
+
+OBLIGE and PyOblige are free software, distributed under the terms
+of the [GNU General Public License](https://github.com/mwydmuch/PyOblige/blob/master/GPL.txt)
 

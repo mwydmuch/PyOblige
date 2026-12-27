@@ -1248,7 +1248,7 @@ static rgb_color_t Grab_Color(lua_State *L, int stack_idx)
 	}
 
 	luaL_error(L, "bad color value (not a string or table)");
-	return FL_BLACK; /* NOT REACHED */
+	return 0; /* NOT REACHED */
 }
 
 

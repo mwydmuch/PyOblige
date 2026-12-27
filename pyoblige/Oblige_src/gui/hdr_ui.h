@@ -18,7 +18,7 @@
 //
 //------------------------------------------------------------------------
 
-#ifndef __OB_HDR_UI_H__
+#if !defined(OBLIGE_BATCH_ONLY) && !defined(__OB_HDR_UI_H__)
 #define __OB_HDR_UI_H__
 
 #include "zf_menu.h"

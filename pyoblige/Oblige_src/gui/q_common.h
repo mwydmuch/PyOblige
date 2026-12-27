@@ -85,6 +85,15 @@ extern int qk_worldtype;
 
 /***** FUNCTIONS ****************/
 
+// GCC cannot bind std::swap's references to packed BSP fields.
+template <typename Node>
+inline void BSP_SwapChildren(Node& node)
+{
+	const int first = node.children[0];
+	node.children[0] = node.children[1];
+	node.children[1] = first;
+}
+
 bool BSP_OpenLevel(const char *entry_in_pak);
 bool BSP_CloseLevel();
 

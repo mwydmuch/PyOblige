@@ -316,6 +316,12 @@ void Cookie_ParseArguments(void)
 //   RECENT FILE HANDLING
 //----------------------------------------------------------------------
 
+#ifdef OBLIGE_BATCH_ONLY
+void Recent_AddFile(int, const char *)
+{
+	// Batch builds do not maintain the GUI's recent files list.
+}
+#else
 #define MAX_RECENT  10
 
 
@@ -533,6 +539,8 @@ bool Recent_GetName(int group, int index, char *name_buf, bool for_menu)
 
 	return false;
 }
+
+#endif // !OBLIGE_BATCH_ONLY
 
 //--- editor settings ---
 // vi:ts=4:sw=4:noexpandtab

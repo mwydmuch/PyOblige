@@ -1,8 +1,8 @@
-from __future__ import print_function
-import os
-import sys
-import subprocess
 import random
+import re
+import subprocess
+import sys
+from pathlib import Path
 
 oblige_version = "7.70"
 
@@ -263,23 +263,17 @@ secrets = {secrets}
 
 
 def oblige_unique_vals(vals):
-    seen = set()
-    return [x for x in vals if not (x in seen or seen.add(x))]
+    return list(dict.fromkeys(vals))
 
 
 def oblige_realpath(local_path):
-    return os.path.realpath(os.path.realpath(os.path.join(os.path.dirname(__file__), local_path)))
+    return str((Path(__file__).parent / local_path).resolve())
 
 
-class DoomLevelGenerator(object):
+class DoomLevelGenerator:
     def __init__(self, seed=None):
-        if seed is not None:
-            self.seed = seed
-        else:
-            self.seed = random.randint(0, 2147483647)
-        self.config = {}
-        for (k, v) in oblige_options.items():
-            self.config[k] = v[0]
+        self.seed = seed if seed is not None else random.randint(0, 2147483647)
+        self.config = {key: values[0] for key, values in oblige_options.items()}
 
     def set_seed(self, seed):
         self.seed = seed
@@ -304,71 +298,55 @@ class DoomLevelGenerator(object):
         return self.config
 
     def generate(self, wad_path, verbose=False):
-        # Config preprocessing
-        if self.config["engine"] == "vizdoom":
-            self.config["engine"] = "zdoom"
+        """Write a WAD and its sibling .txt configuration and return the map count."""
+        config = self.config.copy()
+        if config["game"] == "doom":
+            config["game"] = "doom1"
+        if config["engine"] == "vizdoom":
+            config["engine"] = "zdoom"
 
         if verbose:
             print("Config:")
-            for (k, v) in self.config.items():
+            for k, v in config.items():
                 if v != oblige_options[k][0]:
                     print("  {}: {}".format(k, v))
 
-        # Prepare paths
-        if os.path.isdir(wad_path):
-            raise ValueError("{} is a directory!".format(wad_path))
+        wad_path = Path(wad_path)
+        if wad_path.is_dir():
+            raise ValueError(f"{wad_path} is a directory!")
+        if wad_path.suffix.lower() != ".wad":
+            wad_path = Path(f"{wad_path}.wad")
+        wad_path = wad_path.resolve()
+        config_path = wad_path.with_suffix(".txt")
+        config_path.write_text(oblige_config_str.format(seed=self.seed, **config), encoding="utf-8")
 
-        if os.path.splitext(wad_path)[1] != ".wad":
-            wad_path += ".wad"
-
-        wad_path = os.path.realpath(wad_path)
-        config_path = os.path.realpath(os.path.splitext(wad_path)[0] + ".txt")
-
-        with open(config_path, "w") as config_file:
-            config_file.write(oblige_config_str.format(seed=self.seed, **self.config))
-
-        if sys.platform in ["win32", "win64"]:
-            oblige_exe = "Oblige.exe"
-            oblige_path = "Oblige_src\\" + oblige_exe
-        else:
-            oblige_exe = "./Oblige"
-            oblige_path = "Oblige_src/Oblige"
-
-        oblige_dir = "Oblige_src"
-
-        if not os.path.exists(oblige_realpath(oblige_path)):
-            raise Exception("Oblige does not exists! Package is incomplete!")
+        oblige_dir = Path(oblige_realpath("Oblige_src"))
+        oblige_path = oblige_dir / ("Oblige.exe" if sys.platform == "win32" else "Oblige")
 
         if verbose:
             print('Config text file path: "{}"'
                   '\nOutput wad file path: "{}"'
                   '\nOblige executable path: "{}"'.format(config_path, wad_path, oblige_path))
 
-        cmd = '"{}" --batch "{}" --load "{}" --keep'.format(oblige_exe, wad_path, config_path)
+        # Keep relative outputs (e.g. export_map's debug directory) out of site-packages.
+        cmd = [
+            oblige_path, "--install", oblige_dir, "--home", wad_path.parent,
+            "--batch", wad_path, "--load", config_path, "--keep",
+        ]
         if verbose:
-           cmd += " --verbose"
+            cmd.append("--verbose")
 
-        # Launch Oblige
-        try:
-            oblige_process = subprocess.Popen(cmd, cwd=oblige_realpath(oblige_dir), shell=True,
-                                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
-            results = oblige_process.communicate()[0]
-            exit_code = oblige_process.returncode
-
-        except subprocess.CalledProcessError:
-            raise Exception("Oblige failed to generate .wad file!"
-                            "\nExit code: {}"
-                            "\nLog:\n{}".format(exit_code, results))
+        result = subprocess.run(
+            cmd, cwd=wad_path.parent, capture_output=True, encoding="utf-8", errors="replace",
+        )
+        if result.returncode:
+            raise RuntimeError(
+                f"Oblige failed to generate {wad_path} (exit code {result.returncode}):\n"
+                f"{result.stdout}{result.stderr}"
+            )
 
         if verbose:
-            print("Exit code: {}"
-                  "\nOblige output:\n{}".format(exit_code, results))
+            print(f"Exit code: {result.returncode}\nOblige output:\n{result.stdout}{result.stderr}")
 
-        # Parse results
-        maps = 1
-        map_str = "MAP{:02}".format(maps)
-        while str(results).find(map_str) != -1:
-            maps += 1
-            map_str = "MAP{:02}".format(maps)
-
-        return maps - 1
+        # Progress goes to stderr, separately from the verbose log on stdout.
+        return len(re.findall(r"^Making (?:MAP\d+|E\d+M\d+)$", result.stderr, re.MULTILINE))

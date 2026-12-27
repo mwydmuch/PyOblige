@@ -19,9 +19,7 @@
 //------------------------------------------------------------------------
 
 #include "headers.h"
-#include "hdr_fltk.h"
 #include "hdr_lua.h"
-#include "hdr_ui.h"
 
 #include "lib_file.h"
 #include "lib_util.h"
@@ -1054,7 +1052,7 @@ static void DoWriteClip(dclipnode_t & raw_clip, bool flip)
 {
 	if (flip)
 	{
-		std::swap(raw_clip.children[0], raw_clip.children[1]);
+		BSP_SwapChildren(raw_clip);
 	}
 
 	// fix endianness
@@ -1258,8 +1256,7 @@ void Q1_ClippingHull(int hull)
 
 	LogPrintf("\nClipping Hull %d...\n", hull);
 
-	if (main_win)
-		main_win->build_box->Prog_Step("Hull");
+	Main_ProgStep("Hull");
 
 
 	///???  FreeAll();

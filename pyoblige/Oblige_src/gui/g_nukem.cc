@@ -19,9 +19,7 @@
 //------------------------------------------------------------------------
 
 #include "headers.h"
-#include "hdr_fltk.h"
 #include "hdr_lua.h"
-#include "hdr_ui.h"  // ui_build.h
 
 #include <algorithm>
 
@@ -508,8 +506,7 @@ bool nukem_game_interface_c::Start(const char *preset)
 		return false;
 	}
 
-	if (main_win)
-		main_win->build_box->Prog_Init(0, N_("CSG"));
+	Main_ProgInit(0, N_("CSG"));
 
 	return true;
 }
@@ -559,8 +556,7 @@ void nukem_game_interface_c::EndLevel()
 
 	NK_BeginLevel(level_name);
 
-	if (main_win)
-		main_win->build_box->Prog_Step("CSG");
+	Main_ProgStep("CSG");
 
 	CSG_NUKEM_Write();
 

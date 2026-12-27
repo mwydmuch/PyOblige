@@ -90,8 +90,10 @@ static void ShowInfo()
 		"     --home     <dir>      Home directory\n"
 		"     --install  <dir>      Installation directory\n"
 		"\n"
+#ifndef OBLIGE_BATCH_ONLY
 		"     --config   <file>     Config file for GUI\n"
 		"     --options  <file>     Options file for GUI\n"
+#endif
 		"     --log      <file>     Log file to create\n"
 		"\n"
 		"  -b --batch    <output>   Batch mode (no GUI)\n"
@@ -150,7 +152,9 @@ void Determine_WorkingPath(const char *argv0)
 		return;
 	}
 
-#ifdef WIN32
+#ifdef OBLIGE_BATCH_ONLY
+	home_dir = StringDup(".");
+#elif defined(WIN32)
 	home_dir = GetExecutablePath(argv0);
 
 #else
@@ -247,6 +251,7 @@ void Determine_InstallDir(const char *argv0)
 }
 
 
+#ifndef OBLIGE_BATCH_ONLY
 void Determine_ConfigFile()
 {
 	int conf_arg = ArgvFind(0, "config");
@@ -287,6 +292,7 @@ void Determine_OptionsFile()
 		options_file = StringPrintf("%s/%s", home_dir, OPTIONS_FILENAME);
 	}
 }
+#endif
 
 
 void Determine_LoggingFile()
@@ -346,6 +352,7 @@ bool Main_BackupFile(const char *filename, const char *ext)
 }
 
 
+#ifndef OBLIGE_BATCH_ONLY
 int Main_DetermineScaling()
 {
 	/* computation of the Kromulent factor */
@@ -439,10 +446,30 @@ void Main_Ticker()
 		last_millis = cur_millis;
 	}
 }
+#else
+// Batch builds have no event loop or dialogs.
+void Main_Ticker()
+{ }
+
+void DLG_ShowError(const char *msg, ...)
+{
+	va_list args;
+	va_start(args, msg);
+	vfprintf(stderr, msg, args);
+	va_end(args);
+	fputc('\n', stderr);
+}
+
+const char * DLG_OutputFilename(const char *, const char *)
+{
+	return StringDup(batch_output_file);
+}
+#endif
 
 
 void Main_Shutdown(bool error)
 {
+#ifndef OBLIGE_BATCH_ONLY
 	if (main_win)
 	{
 		// on fatal error we cannot risk calling into the Lua runtime
@@ -453,6 +480,7 @@ void Main_Shutdown(bool error)
 		delete main_win;
 		main_win = NULL;
 	}
+#endif
 
 	Script_Close();
 	LogClose();
@@ -483,6 +511,24 @@ void Main_FatalError(const char *msg, ...)
 }
 
 
+void Main_ProgInit(int node_perc, const char *extra_steps)
+{
+#ifndef OBLIGE_BATCH_ONLY
+	if (main_win)
+		main_win->build_box->Prog_Init(node_perc, extra_steps);
+#endif
+}
+
+
+void Main_ProgStep(const char *step_name)
+{
+#ifndef OBLIGE_BATCH_ONLY
+	if (main_win)
+		main_win->build_box->Prog_Step(step_name);
+#endif
+}
+
+
 void Main_ProgStatus(const char *msg, ...)
 {
 	static char buffer[MSG_BUF_LEN];
@@ -495,17 +541,20 @@ void Main_ProgStatus(const char *msg, ...)
 
 	buffer[MSG_BUF_LEN-2] = 0;
 
+#ifndef OBLIGE_BATCH_ONLY
 	if (main_win)
 	{
 		main_win->build_box->SetStatus(buffer);
 	}
-	else if (batch_mode)
+#endif
+	if (batch_mode)
 	{
 		fprintf(stderr, "%s\n", buffer);
 	}
 }
 
 
+#ifndef OBLIGE_BATCH_ONLY
 int Main_key_handler(int event)
 {
 	if (event != FL_SHORTCUT)
@@ -532,6 +581,7 @@ int Main_key_handler(int event)
 
 	return 0;
 }
+#endif
 
 
 void Main_CalcNewSeed()
@@ -576,9 +626,11 @@ static void Module_Defaults()
 
 bool Build_Cool_Shit()
 {
+#ifndef OBLIGE_BATCH_ONLY
 	// clear the map
 	if (main_win)
 		main_win->build_box->mini_map->EmptyMap();
+#endif
 
 	const char *format = ob_game_format();
 
@@ -610,6 +662,7 @@ bool Build_Cool_Shit()
 	}
 
 
+#ifndef OBLIGE_BATCH_ONLY
 	// lock most widgets of user interface
 	if (main_win)
 	{
@@ -618,6 +671,7 @@ bool Build_Cool_Shit()
 		main_win->build_box->SetStatus(_("Preparing..."));
 		main_win->build_box->DisplaySeed(next_rand_seed);
 	}
+#endif
 
 	u32_t start_time = TimeGetMillies();
 
@@ -626,9 +680,11 @@ bool Build_Cool_Shit()
 	// this will ask for output filename (among other things)
 	bool was_ok = game_object->Start(def_filename);
 
+#ifndef OBLIGE_BATCH_ONLY
 	// coerce FLTK to redraw the main window
 	for (int r_loop = 0 ; r_loop < 6 ; r_loop++)
 		Fl::wait(0.06);
+#endif
 
 	if (was_ok)
 	{
@@ -647,6 +703,7 @@ bool Build_Cool_Shit()
 
 		LogPrintf("\nTOTAL TIME: %1.2f seconds\n\n", total_time / 1000.0);
 	}
+#ifndef OBLIGE_BATCH_ONLY
 	else
 	{
 		if (main_win)
@@ -660,6 +717,7 @@ bool Build_Cool_Shit()
 
 		main_win->Locked(false);
 	}
+#endif
 
 	if (main_action == MAIN_CANCEL)
 	{
@@ -686,12 +744,12 @@ int main(int argc, char **argv)
 	if (ArgvFind('?', NULL) >= 0 || ArgvFind('h', "help") >= 0)
 	{
 		ShowInfo();
-		exit(1);
+		return 0;
 	}
 	else if (ArgvFind(0, "version") >= 0)
 	{
 		ShowVersion();
-		exit(1);
+		return 0;
 	}
 
 
@@ -707,13 +765,22 @@ int main(int argc, char **argv)
 		batch_mode = true;
 		batch_output_file = arg_list[batch_arg+1];
 	}
+#ifdef OBLIGE_BATCH_ONLY
+	else
+	{
+		fprintf(stderr, "OBLIGE ERROR: --batch <output> is required\n");
+		return 9;
+	}
+#endif
 
 
 	Determine_WorkingPath(argv[0]);
 	Determine_InstallDir(argv[0]);
 
+#ifndef OBLIGE_BATCH_ONLY
 	Determine_ConfigFile();
 	Determine_OptionsFile();
+#endif
 	Determine_LoggingFile();
 
 
@@ -733,18 +800,23 @@ int main(int argc, char **argv)
 	LogPrintf("********************************************************\n");
 	LogPrintf("\n");
 
+#ifndef OBLIGE_BATCH_ONLY
 	LogPrintf("Library versions: FLTK %d.%d.%d\n\n",
 			  FL_MAJOR_VERSION, FL_MINOR_VERSION, FL_PATCH_VERSION);
+#endif
 
 	LogPrintf("   home_dir: %s\n",   home_dir);
 	LogPrintf("install_dir: %s\n",   install_dir);
+#ifndef OBLIGE_BATCH_ONLY
 	LogPrintf("config_file: %s\n\n", config_file);
+#endif
 
 
 	LogEnableDebug(debug_messages);
 
 	Trans_Init();
 
+#ifndef OBLIGE_BATCH_ONLY
 	if (! batch_mode)
 	{
 		Options_Load(options_file);
@@ -757,6 +829,7 @@ int main(int argc, char **argv)
 	{
 		Main_SetupFLTK();
 	}
+#endif
 
 	Main_CalcNewSeed();
 
@@ -814,6 +887,7 @@ int main(int argc, char **argv)
 	}
 
 
+#ifndef OBLIGE_BATCH_ONLY
 	/* ---- normal GUI mode ---- */
 
 
@@ -917,6 +991,7 @@ int main(int argc, char **argv)
 	Main_Shutdown(false);
 
 	return 0;
+#endif
 }
 
 

@@ -18,7 +18,7 @@
 //
 //------------------------------------------------------------------------
 
-#ifndef __OB_HDR_FLTK__
+#if !defined(OBLIGE_BATCH_ONLY) && !defined(__OB_HDR_FLTK__)
 #define __OB_HDR_FLTK__
 
 /* FLTK - Widget Library */

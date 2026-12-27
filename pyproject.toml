@@ -1,0 +1,54 @@
+[build-system]
+requires = ["scikit-build-core>=0.11"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "oblige"
+version = "0.1.4"
+description = "Python interface to the OBLIGE Doom level generator"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-2.0-or-later"
+license-files = ["GPL.txt", "AUTHORS.txt", "pyoblige/Oblige_src/*/LICENSE.txt"]
+authors = [{ name = "Marek Wydmuch", email = "mwydmuch@cs.put.poznan.pl" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+]
+
+[project.urls]
+Homepage = "https://github.com/mwydmuch/PyOblige"
+Issues = "https://github.com/mwydmuch/PyOblige/issues"
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.source-dir = "pyoblige/Oblige_src"
+# The generator is a separate executable and doesn't link to Python.
+wheel.py-api = "py3"
+wheel.packages = []
+sdist.exclude = [".github"]
+
+[tool.cibuildwheel]
+# Build once per platform, then install and test that wheel on every interpreter.
+build = "cp3{11,12,13,14,15}-*"
+skip = "*-musllinux_*"
+archs = ["native"]
+test-sources = ["tests"]
+test-command = "python -m unittest discover -s tests -v"
+
+[tool.cibuildwheel.macos]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
+
+[tool.cibuildwheel.windows]
+environment = { CMAKE_GENERATOR = "Ninja", CXX = "g++" }

@@ -22,9 +22,7 @@
 
 #include <algorithm>
 
-#include "hdr_fltk.h"
 #include "hdr_lua.h"
-#include "hdr_ui.h"
 
 #include "lib_file.h"
 #include "lib_util.h"
@@ -2671,13 +2669,11 @@ void CSG_QUAKE_Build()
 {
 	LogPrintf("QUAKE CSG...\n");
 
-	if (main_win)
-		main_win->build_box->Prog_Step("CSG");
+	Main_ProgStep("CSG");
 
 	CSG_BSP(1.0);
 
-	if (main_win)
-		main_win->build_box->Prog_Step("BSP");
+	Main_ProgStep("BSP");
 
 
 	quake_group_c GROUP;

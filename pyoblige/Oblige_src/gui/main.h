@@ -75,6 +75,8 @@ __attribute__((noreturn))
 #endif
 void Main_FatalError(const char *msg, ...);
 
+void Main_ProgInit(int node_perc, const char *extra_steps);
+void Main_ProgStep(const char *step_name);
 void Main_ProgStatus(const char *msg, ...);
 bool Main_BackupFile(const char *filename, const char *ext);
 void Main_Ticker();

@@ -1,0 +1,3 @@
+# The upstream C++ sources use CRLF.
+pyoblige/Oblige_src/**/*.cc whitespace=cr-at-eol
+pyoblige/Oblige_src/**/*.h whitespace=cr-at-eol

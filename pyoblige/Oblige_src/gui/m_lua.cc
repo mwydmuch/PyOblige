@@ -345,6 +345,7 @@ int gui_scan_directory(lua_State *L)
 }
 
 
+#ifndef OBLIGE_BATCH_ONLY
 // LUA: add_choice(button, id, label)
 //
 int gui_add_choice(lua_State *L)
@@ -585,6 +586,7 @@ int gui_set_module_option(lua_State *L)
 
 	return 0;
 }
+#endif // !OBLIGE_BATCH_ONLY
 
 
 // LUA: at_level(name, idx, total)
@@ -593,13 +595,15 @@ int gui_at_level(lua_State *L)
 {
 	const char *name = luaL_checkstring(L,1);
 
+	Main_ProgStatus(_("Making %s"), name);
+
+#ifndef OBLIGE_BATCH_ONLY
 	int index = luaL_checkint(L, 2);
 	int total = luaL_checkint(L, 3);
 
-	Main_ProgStatus(_("Making %s"), name);
-
 	if (main_win)
 		main_win->build_box->Prog_AtLevel(index, total);
+#endif
 
 	return 0;
 }
@@ -609,11 +613,7 @@ int gui_at_level(lua_State *L)
 //
 int gui_prog_step(lua_State *L)
 {
-	const char *name = luaL_checkstring(L,1);
-
-	if (main_win)
-		main_win->build_box->Prog_Step(name);
-
+	Main_ProgStep(luaL_checkstring(L,1));
 	return 0;
 }
 
@@ -740,6 +740,7 @@ int gui_minimap_begin(lua_State *L)
 	int map_W = 50;
 	int map_H = 50;
 
+#ifndef OBLIGE_BATCH_ONLY
 	if (main_win)
 	{
 		map_W = main_win->build_box->mini_map->GetWidth();
@@ -747,6 +748,7 @@ int gui_minimap_begin(lua_State *L)
 
 		main_win->build_box->mini_map->MapBegin();
 	}
+#endif
 
 	lua_pushinteger(L, map_W);
 	lua_pushinteger(L, map_H);
@@ -754,6 +756,7 @@ int gui_minimap_begin(lua_State *L)
 	return 2;
 }
 
+#ifndef OBLIGE_BATCH_ONLY
 int gui_minimap_finish(lua_State *L)
 {
 	if (main_win)
@@ -809,6 +812,7 @@ int gui_minimap_fill_box(lua_State *L)
 
 	return 0;
 }
+#endif // !OBLIGE_BATCH_ONLY
 
 
 //------------------------------------------------------------------------
@@ -878,6 +882,17 @@ extern int Q1_add_mapmodel(lua_State *L);
 extern int Q1_add_tex_wad(lua_State *L);
 
 
+// Lua calls these display-only functions even when there is no window.
+#ifdef OBLIGE_BATCH_ONLY
+static int gui_noop(lua_State *)
+{
+	return 0;
+}
+#define UI_CALLBACK(name)  { #name, gui_noop }
+#else
+#define UI_CALLBACK(name)  { #name, gui_##name }
+#endif
+
 static const luaL_Reg gui_script_funcs[] =
 {
 	{ "raw_log_print",     gui_raw_log_print },
@@ -887,17 +902,17 @@ static const luaL_Reg gui_script_funcs[] =
 	{ "config_line",    gui_config_line },
 	{ "set_colormap",   gui_set_colormap },
 
-	{ "add_choice",     gui_add_choice },
-	{ "enable_choice",  gui_enable_choice },
-	{ "set_button",     gui_set_button },
+	UI_CALLBACK(add_choice),
+	UI_CALLBACK(enable_choice),
+	UI_CALLBACK(set_button),
 
-	{ "add_module",   gui_add_module },
-	{ "show_module",  gui_show_module },
-	{ "set_module",   gui_set_module },
+	UI_CALLBACK(add_module),
+	UI_CALLBACK(show_module),
+	UI_CALLBACK(set_module),
 
-	{ "add_module_option", gui_add_module_option },
-	{ "add_option_choice", gui_add_option_choice },
-	{ "set_module_option", gui_set_module_option },
+	UI_CALLBACK(add_module_option),
+	UI_CALLBACK(add_option_choice),
+	UI_CALLBACK(set_module_option),
 
 	{ "at_level",    gui_at_level },
 	{ "prog_step",   gui_prog_step },
@@ -924,9 +939,9 @@ static const luaL_Reg gui_script_funcs[] =
 
 	// Mini-Map functions
 	{ "minimap_begin",     gui_minimap_begin },
-	{ "minimap_finish",    gui_minimap_finish },
-	{ "minimap_draw_line", gui_minimap_draw_line },
-	{ "minimap_fill_box",  gui_minimap_fill_box },
+	UI_CALLBACK(minimap_finish),
+	UI_CALLBACK(minimap_draw_line),
+	UI_CALLBACK(minimap_fill_box),
 
 	// Wolf-3D functions
 	{ "wolf_block",     WF_wolf_block },
@@ -989,6 +1004,8 @@ static const luaL_Reg gui_script_funcs[] =
 
 	{ NULL, NULL } // the end
 };
+
+#undef UI_CALLBACK
 
 
 static const luaL_Reg bit_functions[] =

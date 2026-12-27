@@ -19,9 +19,7 @@
 //------------------------------------------------------------------------
 
 #include "headers.h"
-#include "hdr_fltk.h"
 #include "hdr_lua.h"
-#include "hdr_ui.h"
 
 #include "lib_file.h"
 #include "lib_util.h"
@@ -865,7 +863,7 @@ static void Q1_WriteNode(quake_node_c *node)
 
 	if (flipped)
 	{
-		std::swap(raw_node.children[0], raw_node.children[1]);
+		BSP_SwapChildren(raw_node);
 	}
 
 
@@ -1199,7 +1197,7 @@ static void MapModel_Nodes(quake_mapmodel_c *model, float *mins, float *maxs)
 
 		if (flipped)
 		{
-			std::swap(raw_node.children[0], raw_node.children[1]);
+			BSP_SwapChildren(raw_node);
 		}
 
 		raw_node.firstface = face_base + face;
@@ -1289,8 +1287,7 @@ static void Q1_WriteModels()
 
 static void Q1_LightWorld()
 {
-	if (main_win)
-		main_win->build_box->Prog_Step("Light");
+	Main_ProgStep("Light");
 
 	QLIT_LightAllFaces();
 
@@ -1305,8 +1302,7 @@ static void Q1_LightWorld()
 
 static void Q1_VisWorld(int base_leafs)
 {
-	if (main_win)
-		main_win->build_box->Prog_Step("Vis");
+	Main_ProgStep("Vis");
 
 	// take the solid leaf into account
 	int numleafs = 1 + base_leafs;
@@ -1464,8 +1460,7 @@ bool quake1_game_interface_c::Start(const char *preset)
 
 	BSP_AddInfoFile();
 
-	if (main_win)
-		main_win->build_box->Prog_Init(0, StepsForGame(0));
+	Main_ProgInit(0, StepsForGame(0));
 
 	return true;
 }
@@ -1519,8 +1514,7 @@ void quake1_game_interface_c::Property(const char *key, const char *value)
 			LogPrintf("WARNING: unknown QUAKE1 sub_format '%s'\n", value);
 
 		// this assumes the sub_format is only set once at the start
-		if (main_win)
-			main_win->build_box->Prog_Init(0, StepsForGame(qk_sub_format));
+		Main_ProgInit(0, StepsForGame(qk_sub_format));
 	}
 	else if (StringCaseCmp(key, "worldtype") == 0)
 	{

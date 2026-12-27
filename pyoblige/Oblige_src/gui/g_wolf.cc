@@ -19,9 +19,7 @@
 //------------------------------------------------------------------------
 
 #include "headers.h"
-#include "hdr_fltk.h"
 #include "hdr_lua.h"
-#include "hdr_ui.h"
 
 #include "lib_file.h"
 #include "lib_util.h"
@@ -417,8 +415,7 @@ bool wolf_game_interface_c::Start(const char *preset)
   thing_plane = new u16_t[64*64 + 8];
 
 
-  if (main_win)
-    main_win->build_box->Prog_Init(0, "");
+  Main_ProgInit(0, "");
 
   return true;
 }

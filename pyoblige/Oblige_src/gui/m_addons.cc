@@ -78,7 +78,7 @@ bool VFS_AddArchive(const char *filename, bool options_file)
 	// the current dir, look for it in the standard addons/ folder.
 	if (options_file ||
 		(! FileExists(filename) &&
-		 filename == fl_filename_name(filename)))
+		 filename == FindBaseName(filename)))
 	{
 		char *new_name = StringPrintf("%s/addons/%s", install_dir, filename);
 		StringFree(filename);
@@ -313,6 +313,7 @@ void VFS_FreeFile(const byte *mem)
 
 //----------------------------------------------------------------------
 
+#ifndef OBLIGE_BATCH_ONLY
 class UI_Addon : public Fl_Group
 {
 public:
@@ -629,6 +630,8 @@ void DLG_SelectAddons(void)
 	addons_window->set_non_modal();
 	addons_window->hide();
 }
+
+#endif // !OBLIGE_BATCH_ONLY
 
 //--- editor settings ---
 // vi:ts=4:sw=4:noexpandtab

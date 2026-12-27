@@ -19,9 +19,7 @@
 //------------------------------------------------------------------------
 
 #include "headers.h"
-#include "hdr_fltk.h"
 #include "hdr_lua.h"
-#include "hdr_ui.h"
 
 #include "lib_file.h"
 #include "lib_util.h"
@@ -965,7 +963,7 @@ static void Q3_WriteNode(quake_node_c *node)
 
 	if (flipped)
 	{
-		std::swap(raw_node.children[0], raw_node.children[1]);
+		BSP_SwapChildren(raw_node);
 	}
 
 
@@ -1162,8 +1160,7 @@ static void Q3_SetGridLights()
 
 static void Q3_LightWorld()
 {
-	if (main_win)
-		main_win->build_box->Prog_Step("Light");
+	Main_ProgStep("Light");
 
 	QLIT_LightAllFaces();
 
@@ -1175,8 +1172,7 @@ static void Q3_LightWorld()
 
 static void Q3_VisWorld()
 {
-	if (main_win)
-		main_win->build_box->Prog_Step("Vis");
+	Main_ProgStep("Vis");
 
 	// Quake 3 uses clusters directly
 
@@ -1357,8 +1353,7 @@ bool quake3_game_interface_c::Start(const char *preset)
 
 	BSP_AddInfoFile();
 
-	if (main_win)
-		main_win->build_box->Prog_Init(0, "CSG,BSP,Vis,Light");
+	Main_ProgInit(0, "CSG,BSP,Vis,Light");
 
 	return true;
 }

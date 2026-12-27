@@ -593,6 +593,7 @@ static void GB_DisplaySetBarText(int barnum, const char *str)
 
 static void GB_DisplaySetBarLimit(int barnum, int limit)
 {
+#ifndef OBLIGE_BATCH_ONLY
 	if (display_mode == DIS_BUILDPROGRESS && barnum == 2 && main_win)
 	{
 		progress_limit = limit;
@@ -600,14 +601,17 @@ static void GB_DisplaySetBarLimit(int barnum, int limit)
 		main_win->build_box->SetStatus(_("Building nodes"));
 		main_win->build_box->Prog_Nodes(0, limit);
 	}
+#endif
 }
 
 static void GB_DisplaySetBar(int barnum, int count)
 {
+#ifndef OBLIGE_BATCH_ONLY
 	if (display_mode == DIS_BUILDPROGRESS && barnum == 2 && main_win)
 	{
 		main_win->build_box->Prog_Nodes(count, progress_limit);
 	}
+#endif
 }
 
 static void GB_DisplayClose(void)
@@ -738,8 +742,7 @@ bool doom_game_interface_c::Start(const char *preset)
 		return false;
 	}
 
-	if (main_win)
-		main_win->build_box->Prog_Init(20, N_("CSG"));
+	Main_ProgInit(20, N_("CSG"));
 
 	return true;
 }
@@ -848,8 +851,7 @@ void doom_game_interface_c::EndLevel()
 	if (! level_name)
 		Main_FatalError("Script problem: did not set level name!\n");
 
-	if (main_win)
-		main_win->build_box->Prog_Step("CSG");
+	Main_ProgStep("CSG");
 
 	CSG_DOOM_Write();
 #if 0
